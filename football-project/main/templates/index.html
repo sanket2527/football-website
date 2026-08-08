@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Home — Live Football Tracker ⚽{% endblock %}
+
+{% block content %}
+
+<!-- Hero -->
+<section class="hero-section">
+  <h1>Your Live Football Hub ⚽</h1>
+  <p>Real-time scores, standings, fixtures and news from the world's top leagues.</p>
+  <div class="hero-btns">
+    <a href="{% url 'fixtures' %}" class="btn btn-primary">Live Fixtures</a>
+    <a href="{% url 'standings' %}" class="btn btn-outline-light">Standings</a>
+  </div>
+  <div class="league-pills">
+    <a href="{% url 'fixtures' %}?comp=PL">🏴󠁧󠁢󠁥󠁮󠁧󠁿 Premier League</a>
+    <a href="{% url 'fixtures' %}?comp=PD">🇪🇸 La Liga</a>
+    <a href="{% url 'fixtures' %}?comp=BL1">🇩🇪 Bundesliga</a>
+    <a href="{% url 'fixtures' %}?comp=SA">🇮🇹 Serie A</a>
+    <a href="{% url 'fixtures' %}?comp=CL">🏆 Champions League</a>
+  </div>
+</section>
+
+{% if api_error %}
+<div class="api-error-banner">⚠️ Live data feed unavailable right now. Some sections may show cached or local data.</div>
+{% endif %}
+
+<!-- Live Now -->
+<section class="mb-40">
+  <div class="section-header">
+    <h2 class="section-title">🔴 Live Now</h2>
+    <a href="{% url 'fixtures' %}" class="see-all">See all →</a>
+  </div>
+  {% if api_live %}
+    <div class="match-list">
+      {% for m in api_live %}
+      <a href="{% url 'fixtures' %}?comp={{ m.competition_code }}" class="match-card-link">
+        <div class="match-card">
+          <div class="match-team">
+            {% if m.home_crest %}<img src="{{ m.home_crest }}" alt="" class="crest" loading="lazy">{% endif %}
+            <span>{{ m.home_team }}</span>
+          </div>
+          <div class="match-center">
+            <div class="match-score">{{ m.home_score }} – {{ m.away_score }}</div>
+            <span class="badge-live">● LIVE</span>
+            <div class="match-info">{{ m.competition }}</div>
+          </div>
+          <div class="match-team right">
+            <span>{{ m.away_team }}</span>
+            {% if m.away_crest %}<img src="{{ m.away_crest }}" alt="" class="crest" loading="lazy">{% endif %}
+          </div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state small"><span class="icon">🏟️</span><p>No live matches right now — check back soon.</p></div>
+  {% endif %}
+</section>
+
+<!-- Today's Scheduled -->
+<section class="mb-40">
+  <div class="section-header">
+    <h2 class="section-title">📅 Today's Matches</h2>
+    <a href="{% url 'fixtures' %}" class="see-all">See all →</a>
+  </div>
+  {% if api_scheduled %}
+    <div class="match-list">
+      {% for m in api_scheduled %}
+      <a href="{% url 'fixtures' %}?comp={{ m.competition_code }}" class="match-card-link">
+        <div class="match-card">
+          <div class="match-team">
+            {% if m.home_crest %}<img src="{{ m.home_crest }}" alt="" class="crest" loading="lazy">{% endif %}
+            <span>{{ m.home_team }}</span>
+          </div>
+          <div class="match-center">
+            <div class="match-time">{{ m.display_time }} UTC</div>
+            <div class="match-vs">VS</div>
+            <div class="match-info">{{ m.competition }}</div>
+          </div>
+          <div class="match-team right">
+            <span>{{ m.away_team }}</span>
+            {% if m.away_crest %}<img src="{{ m.away_crest }}" alt="" class="crest" loading="lazy">{% endif %}
+          </div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state small"><span class="icon">📋</span><p>No matches scheduled in today's window.</p></div>
+  {% endif %}
+</section>
+
+<!-- Recent Results -->
+{% if api_finished %}
+<section class="mb-40">
+  <div class="section-header">
+    <h2 class="section-title">✅ Recent Results</h2>
+    <a href="{% url 'fixtures' %}" class="see-all">See all →</a>
+  </div>
+  <div class="match-list">
+    {% for m in api_finished %}
+    <a href="{% url 'fixtures' %}?comp={{ m.competition_code }}" class="match-card-link">
+      <div class="match-card">
+        <div class="match-team">
+          {% if m.home_crest %}<img src="{{ m.home_crest }}" alt="" class="crest" loading="lazy">{% endif %}
+          <span>{{ m.home_team }}</span>
+        </div>
+        <div class="match-center">
+          <div class="match-score">{{ m.home_score }} – {{ m.away_score }}</div>
+          <span class="badge-finished">FT</span>
+          <div class="match-info">{{ m.competition }}</div>
+        </div>
+        <div class="match-team right">
+          <span>{{ m.away_team }}</span>
+          {% if m.away_crest %}<img src="{{ m.away_crest }}" alt="" class="crest" loading="lazy">{% endif %}
+        </div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<!-- Two-column: Top Scorers + Latest News -->
+<div class="two-col-grid mb-40">
+
+  {% if top_players %}
+  <section>
+    <div class="section-header">
+      <h2 class="section-title">⭐ Top Scorers</h2>
+      <a href="{% url 'players' %}" class="see-all">See all →</a>
+    </div>
+    <div class="scorers-list">
+      {% for player in top_players %}
+      <a href="{{ player.get_absolute_url }}" class="scorer-row">
+        <span class="scorer-rank">{{ forloop.counter }}</span>
+        <div class="scorer-info">
+          <strong>{{ player.name }}</strong>
+          <span>{{ player.team.name|default:"—" }}</span>
+        </div>
+        <div class="scorer-stats">
+          <span class="stat-chip win">⚽ {{ player.goals }}</span>
+          <span class="stat-chip draw">🎯 {{ player.assists }}</span>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if latest_news %}
+  <section>
+    <div class="section-header">
+      <h2 class="section-title">📰 Latest News</h2>
+      <a href="{% url 'news' %}" class="see-all">See all →</a>
+    </div>
+    <div class="news-list">
+      {% for article in latest_news %}
+      <a href="{{ article.get_absolute_url }}" class="news-list-item">
+        {% if article.category %}<span class="news-category">{{ article.category }}</span>{% endif %}
+        <h4>{{ article.title }}</h4>
+        <span class="news-meta">{{ article.published_at|date:"d M Y" }}</span>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+</div>
+
+{% endblock %}

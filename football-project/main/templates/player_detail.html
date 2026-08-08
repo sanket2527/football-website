@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ player.name }} — Live Football Tracker ⚽{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <a href="{% url 'players' %}" class="back-link">← All Players</a>
+  <h1>{{ player.name }}</h1>
+  <p>
+    <span class="position-badge pos-{{ player.position|lower }}">{{ player.get_position_display }}</span>
+    &nbsp;
+    {% if player.team %}
+      <a href="{{ player.team.get_absolute_url }}" class="subtle-link">{{ player.team.name }}</a>
+    {% else %}
+      Free Agent
+    {% endif %}
+  </p>
+</div>
+
+<!-- Stats banner -->
+<div class="stats-banner mb-40">
+  <div class="stat-box">
+    <span class="stat-val">{{ player.goals }}</span>
+    <span class="stat-label">Goals</span>
+  </div>
+  <div class="stat-box">
+    <span class="stat-val">{{ player.assists }}</span>
+    <span class="stat-label">Assists</span>
+  </div>
+  <div class="stat-box">
+    <span class="stat-val">{{ player.age }}</span>
+    <span class="stat-label">Age</span>
+  </div>
+  <div class="stat-box">
+    <span class="stat-val">{{ player.nationality }}</span>
+    <span class="stat-label">Nationality</span>
+  </div>
+</div>
+
+<div class="two-col-grid mb-40">
+
+  <!-- Teammates -->
+  {% if teammates %}
+  <section>
+    <h2 class="section-title">Teammates</h2>
+    <div class="detail-list">
+      {% for t in teammates %}
+      <a href="{{ t.get_absolute_url }}" class="detail-list-row">
+        <div class="detail-list-avatar pos-{{ t.position|lower }}">
+          {% if t.position == 'GK' %}🧤{% elif t.position == 'DEF' %}🛡️{% elif t.position == 'MID' %}⚙️{% else %}⚽{% endif %}
+        </div>
+        <div class="detail-list-info">
+          <strong>{{ t.name }}</strong>
+          <span>{{ t.get_position_display }}</span>
+        </div>
+        <div class="scorer-stats">
+          <span class="stat-chip win">⚽ {{ t.goals }}</span>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- Team fixtures -->
+  {% if team_fixtures %}
+  <section>
+    <h2 class="section-title">
+      {% if player.team %}<a href="{{ player.team.get_absolute_url }}" class="subtle-link">{{ player.team.name }}</a> Fixtures{% endif %}
+    </h2>
+    <div class="detail-list">
+      {% for f in team_fixtures %}
+      <div class="detail-list-row no-hover">
+        <div style="flex:1">
+          <strong>
+            <a href="{{ f.home_team.get_absolute_url }}" class="subtle-link">{{ f.home_team.name }}</a>
+            vs
+            <a href="{{ f.away_team.get_absolute_url }}" class="subtle-link">{{ f.away_team.name }}</a>
+          </strong>
+          <span>{{ f.date|date:"d M Y" }} · {{ f.league }}</span>
+        </div>
+        <div>
+          {% if f.status == 'live' %}<span class="badge-live">LIVE</span>
+          {% elif f.status == 'finished' %}<span class="badge-finished">{{ f.home_score }}–{{ f.away_score }}</span>
+          {% else %}<span class="badge-scheduled">{{ f.time|time:"H:i" }}</span>{% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ article.title }} — Live Football Tracker ⚽{% endblock %}
+
+{% block content %}
+
+<div class="article-layout">
+
+  <!-- Main article -->
+  <article class="article-body">
+    <a href="{% url 'news' %}" class="back-link">← All News</a>
+    {% if article.category %}
+    <span class="news-category" style="margin-top:16px; display:inline-block;">{{ article.category }}</span>
+    {% endif %}
+    <h1 class="article-title">{{ article.title }}</h1>
+    <p class="article-meta">{{ article.published_at|date:"d F Y · H:i" }} UTC</p>
+    <div class="article-divider"></div>
+    <p class="article-summary">{{ article.summary }}</p>
+    {% if article.content %}
+    <div class="article-content">{{ article.content|linebreaks }}</div>
+    {% endif %}
+  </article>
+
+  <!-- Sidebar: related articles -->
+  {% if related %}
+  <aside class="article-sidebar">
+    <h3 class="section-title" style="font-size:1.1rem;">Related News</h3>
+    <div class="detail-list" style="margin-top:12px;">
+      {% for a in related %}
+      <a href="{{ a.get_absolute_url }}" class="detail-list-row">
+        <div class="detail-list-info">
+          {% if a.category %}<span class="news-category" style="font-size:0.65rem;">{{ a.category }}</span>{% endif %}
+          <strong>{{ a.title }}</strong>
+          <span>{{ a.published_at|date:"d M Y" }}</span>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </aside>
+  {% endif %}
+
+</div>
+
+{% endblock %}

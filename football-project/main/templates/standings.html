@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Standings — {{ comp_name }} ⚽{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <h1>League Standings</h1>
+  <p>Current table, top scorers, and stats for each competition.</p>
+</div>
+
+<div class="filter-bar mb-40">
+  {% for code, name in competitions.items %}
+  <a href="{% url 'standings' %}?comp={{ code }}" class="filter-pill {% if selected_comp == code %}active{% endif %}">{{ name }}</a>
+  {% endfor %}
+</div>
+
+<h2 class="section-title mb-24">{{ comp_name }} — Table</h2>
+
+{% if table %}
+<div class="table-wrapper mb-40">
+  <table class="standings-table">
+    <thead>
+      <tr>
+        <th>#</th><th>Team</th>
+        <th title="Played">P</th><th title="Won">W</th><th title="Drawn">D</th><th title="Lost">L</th>
+        <th title="Goals For">GF</th><th title="Goals Against">GA</th><th title="Goal Difference">GD</th>
+        <th title="Points">Pts</th><th>Form</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in table %}
+      <tr class="clickable-row {% if forloop.counter <= 4 %}cl-spot{% elif forloop.counter == 5 %}el-spot{% elif forloop.counter > table|length|add:"-3" %}rel-spot{% endif %}"
+          data-href="{% url 'fixtures' %}?comp={{ selected_comp }}">
+        <td class="pos-cell">{{ row.position }}</td>
+        <td>
+          {% if row.team_crest %}<img src="{{ row.team_crest }}" alt="" class="crest-sm">{% endif %}
+          {{ row.team }}
+        </td>
+        <td>{{ row.played }}</td><td>{{ row.won }}</td><td>{{ row.draw }}</td><td>{{ row.lost }}</td>
+        <td>{{ row.gf }}</td><td>{{ row.ga }}</td>
+        <td class="{% if row.gd > 0 %}text-green{% elif row.gd < 0 %}text-red{% endif %}">
+          {% if row.gd > 0 %}+{% endif %}{{ row.gd }}
+        </td>
+        <td><strong>{{ row.points }}</strong></td>
+        <td>
+          <div class="form-pills">
+            {% for char in row.form %}
+              {% if char == 'W' %}<span class="form-w">W</span>
+              {% elif char == 'D' %}<span class="form-d">D</span>
+              {% elif char == 'L' %}<span class="form-l">L</span>
+              {% endif %}
+            {% endfor %}
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="standings-legend mb-40">
+  <span class="legend-dot cl"></span> Champions League &nbsp;&nbsp;
+  <span class="legend-dot el"></span> Europa League &nbsp;&nbsp;
+  <span class="legend-dot rel"></span> Relegation
+</div>
+
+{% else %}
+<div class="empty-state">
+  <div class="icon">📊</div>
+  <p>Standings not available for this competition right now.</p>
+</div>
+{% endif %}
+
+{% if scorers %}
+<h2 class="section-title mb-24">Top Scorers — {{ comp_name }}</h2>
+<div class="table-wrapper mb-40">
+  <table>
+    <thead>
+      <tr><th>#</th><th>Player</th><th>Team</th><th>Goals</th><th>Assists</th><th>Penalties</th></tr>
+    </thead>
+    <tbody>
+      {% for s in scorers %}
+      <tr>
+        <td>{{ forloop.counter }}</td>
+        <td><strong>{{ s.name }}</strong><br><small class="text-muted">{{ s.nationality }}</small></td>
+        <td>
+          {% if s.team_crest %}<img src="{{ s.team_crest }}" alt="" class="crest-sm">{% endif %}
+          {{ s.team }}
+        </td>
+        <td><strong>{{ s.goals }}</strong></td>
+        <td>{{ s.assists }}</td>
+        <td>{{ s.penalties }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+{% endblock %}

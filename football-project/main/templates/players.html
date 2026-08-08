@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Players — Live Football Tracker ⚽{% endblock %}
+
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <h1>Players</h1>
+  <p>Browse squad stats, positions, and season performance.</p>
+</div>
+
+<div class="filter-row mb-40">
+  <form method="get" action="{% url 'players' %}" class="search-form">
+    <input type="text" name="q" value="{{ search }}" placeholder="Search player…" class="search-input">
+    <select name="position" class="filter-select">
+      <option value="">All Positions</option>
+      <option value="GK"  {% if position_filter == 'GK'  %}selected{% endif %}>Goalkeeper</option>
+      <option value="DEF" {% if position_filter == 'DEF' %}selected{% endif %}>Defender</option>
+      <option value="MID" {% if position_filter == 'MID' %}selected{% endif %}>Midfielder</option>
+      <option value="FWD" {% if position_filter == 'FWD' %}selected{% endif %}>Forward</option>
+    </select>
+    <button type="submit" class="btn btn-primary">Filter</button>
+    {% if search or position_filter %}
+    <a href="{% url 'players' %}" class="btn btn-outline">Clear</a>
+    {% endif %}
+  </form>
+</div>
+
+{% if page_obj.object_list %}
+  <div class="cards-grid mb-40">
+    {% for player in page_obj %}
+    <a href="{{ player.get_absolute_url }}" class="card player-card card-link">
+      <div class="card-body">
+        <div class="player-avatar">
+          {% if player.position == 'GK' %}🧤{% elif player.position == 'DEF' %}🛡️{% elif player.position == 'MID' %}⚙️{% else %}⚽{% endif %}
+        </div>
+        <span class="position-badge pos-{{ player.position|lower }}">{{ player.get_position_display }}</span>
+        <h3>{{ player.name }}</h3>
+        <p>{{ player.team.name|default:"Free Agent" }}</p>
+        <p class="text-muted" style="font-size:0.85rem;">{{ player.nationality }} · Age {{ player.age }}</p>
+        <div class="stats-row" style="justify-content:center; margin-top:10px;">
+          <span class="stat-chip win">⚽ {{ player.goals }}</span>
+          <span class="stat-chip draw">🎯 {{ player.assists }}</span>
+        </div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+
+  {% if page_obj.paginator.num_pages > 1 %}
+  <div class="pagination mb-40">
+    {% if page_obj.has_previous %}
+      <a href="?page={{ page_obj.previous_page_number }}&q={{ search }}&position={{ position_filter }}" class="page-btn">← Prev</a>
+    {% endif %}
+    <span class="page-info">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+      <a href="?page={{ page_obj.next_page_number }}&q={{ search }}&position={{ position_filter }}" class="page-btn">Next →</a>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <div class="chart-section">
+    <h3>Top Scorers This Season</h3>
+    <canvas id="playerChart" height="80"></canvas>
+  </div>
+
+{% else %}
+  <div class="empty-state">
+    <div class="icon">👟</div>
+    <p>No players found. <a href="{% url 'players' %}">Clear filters</a> or add players via <a href="/admin/">admin</a>.</p>
+  </div>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_scripts %}
+{% if page_obj.object_list %}
+<script>
+  const allPlayers = [{% for p in page_obj.paginator.object_list|slice:":10" %}{"name":"{{ p.name }}","goals":{{ p.goals }},"url":"{{ p.get_absolute_url }}"}{% if not forloop.last %},{% endif %}{% endfor %}];
+  const ctx2 = document.getElementById('playerChart').getContext('2d');
+  const chart = new Chart(ctx2, {
+    type: 'bar',
+    data: {
+      labels: allPlayers.map(p => p.name),
+      datasets: [{
+        label: 'Goals',
+        data: allPlayers.map(p => p.goals),
+        backgroundColor: 'rgba(30,30,47,0.75)',
+        borderColor: '#1e1e2f', borderWidth: 1, borderRadius: 6,
+      }]
+    },
+    options: {
+      indexAxis: 'y', responsive: true,
+      plugins: { legend: { display: false } },
+      scales: { x: { beginAtZero: true, ticks: { stepSize: 1 } } },
+      onClick: (e, elements) => {
+        if (elements.length > 0) {
+          window.location.href = allPlayers[elements[0].index].url;
+        }
+      },
+      onHover: (e, elements) => {
+        e.native.target.style.cursor = elements.length > 0 ? 'pointer' : 'default';
+      }
+    }
+  });
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ team.name }} — Live Football Tracker ⚽{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <a href="{% url 'teams' %}" class="back-link">← All Teams</a>
+  <h1>{{ team.name }}</h1>
+  <p>{{ team.league }} · Founded {{ team.founded }} · {{ team.stadium }}</p>
+</div>
+
+<div class="stats-banner mb-40">
+  <div class="stat-box">
+    <span class="stat-val">{{ team.wins }}</span>
+    <span class="stat-label">Wins</span>
+  </div>
+  <div class="stat-box">
+    <span class="stat-val">{{ team.draws }}</span>
+    <span class="stat-label">Draws</span>
+  </div>
+  <div class="stat-box">
+    <span class="stat-val">{{ team.losses }}</span>
+    <span class="stat-label">Losses</span>
+  </div>
+  <div class="stat-box">
+    <span class="stat-val">{{ players.count }}</span>
+    <span class="stat-label">Players</span>
+  </div>
+</div>
+
+{% if players %}
+<section class="mb-40">
+  <h2 class="section-title">Squad</h2>
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr><th>Player</th><th>Position</th><th>Nationality</th><th>Age</th><th>Goals</th><th>Assists</th></tr>
+      </thead>
+      <tbody>
+        {% for p in players %}
+        <tr class="clickable-row" data-href="{{ p.get_absolute_url }}">
+          <td><a href="{{ p.get_absolute_url }}" class="table-link"><strong>{{ p.name }}</strong></a></td>
+          <td><span class="position-badge pos-{{ p.position|lower }}">{{ p.get_position_display }}</span></td>
+          <td>{{ p.nationality }}</td>
+          <td>{{ p.age }}</td>
+          <td>{{ p.goals }}</td>
+          <td>{{ p.assists }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+
+{% if fixtures %}
+<section class="mb-40">
+  <h2 class="section-title">Fixtures & Results</h2>
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr><th>Home</th><th>Away</th><th>Date</th><th>League</th><th>Status</th><th>Score</th></tr>
+      </thead>
+      <tbody>
+        {% for f in fixtures %}
+        <tr>
+          <td><a href="{{ f.home_team.get_absolute_url }}" class="table-link"><strong>{{ f.home_team.name }}</strong></a></td>
+          <td><a href="{{ f.away_team.get_absolute_url }}" class="table-link"><strong>{{ f.away_team.name }}</strong></a></td>
+          <td>{{ f.date|date:"d M Y" }}</td>
+          <td>{{ f.league }}</td>
+          <td>
+            {% if f.status == 'live' %}<span class="badge-live">LIVE</span>
+            {% elif f.status == 'finished' %}<span class="badge-finished">FT</span>
+            {% else %}<span class="badge-scheduled">UPCOMING</span>{% endif %}
+          </td>
+          <td>
+            {% if f.home_score is not None %}{{ f.home_score }} – {{ f.away_score }}{% else %}—{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+
+{% endblock %}

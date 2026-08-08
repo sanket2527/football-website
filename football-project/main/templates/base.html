@@ -1,0 +1,76 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Live Football Tracker ⚽{% endblock %}</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚽</text></svg>">
+  <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@400;500;600&family=Libre+Baskerville:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+  <header>
+    <nav>
+      <a href="{% url 'home' %}" class="logo">⚽ <span>Live</span> Football</a>
+      <div class="nav-toggle" aria-label="Toggle navigation" role="button" tabindex="0">
+        <span></span><span></span><span></span>
+      </div>
+      <ul id="nav-menu">
+        <li><a href="{% url 'home' %}">Home</a></li>
+        <li><a href="{% url 'fixtures' %}">Fixtures</a></li>
+        <li><a href="{% url 'standings' %}">Standings</a></li>
+        <li><a href="{% url 'teams' %}">Teams</a></li>
+        <li><a href="{% url 'players' %}">Players</a></li>
+        <li><a href="{% url 'news' %}">News</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <div class="footer-logo">⚽ Live Football</div>
+          <p>Your hub for live scores, standings, fixtures, and football news from top leagues worldwide.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Pages</h4>
+          <ul>
+            <li><a href="{% url 'home' %}">Home</a></li>
+            <li><a href="{% url 'fixtures' %}">Fixtures</a></li>
+            <li><a href="{% url 'standings' %}">Standings</a></li>
+            <li><a href="{% url 'teams' %}">Teams</a></li>
+            <li><a href="{% url 'players' %}">Players</a></li>
+            <li><a href="{% url 'news' %}">News</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Leagues</h4>
+          <ul>
+            <li><a href="{% url 'standings' %}?comp=PL">Premier League</a></li>
+            <li><a href="{% url 'standings' %}?comp=PD">La Liga</a></li>
+            <li><a href="{% url 'standings' %}?comp=BL1">Bundesliga</a></li>
+            <li><a href="{% url 'standings' %}?comp=SA">Serie A</a></li>
+            <li><a href="{% url 'standings' %}?comp=FL1">Ligue 1</a></li>
+            <li><a href="{% url 'standings' %}?comp=CL">Champions League</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2025 Live Football Tracker &nbsp;·&nbsp; Data by <a href="https://www.football-data.org" target="_blank" rel="noopener">football-data.org</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="{% static 'js/scripts.js' %}"></script>
+  {% block extra_scripts %}{% endblock %}
+
+</body>
+</html>

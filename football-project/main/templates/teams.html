@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Teams — Live Football Tracker ⚽{% endblock %}
+
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <h1>Football Teams</h1>
+  <p>Browse clubs, stats, and squad info.</p>
+</div>
+
+<!-- Search & Filter -->
+<div class="filter-row mb-40">
+  <form method="get" action="{% url 'teams' %}" class="search-form">
+    <input type="text" name="q" value="{{ search }}" placeholder="Search team…" class="search-input">
+    <select name="league" class="filter-select">
+      <option value="">All Leagues</option>
+      {% for league in leagues %}
+      <option value="{{ league }}" {% if selected_league == league %}selected{% endif %}>{{ league }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-primary">Filter</button>
+    {% if search or selected_league %}
+    <a href="{% url 'teams' %}" class="btn btn-outline">Clear</a>
+    {% endif %}
+  </form>
+</div>
+
+{% if teams %}
+  <div class="cards-grid mb-40">
+    {% for team in teams %}
+    <a href="{% url 'team_detail' team.id %}" class="card team-card-link">
+      <div class="card-body">
+        <div class="team-icon">🏟️</div>
+        <h3>{{ team.name }}</h3>
+        <p class="text-muted">{{ team.league }}</p>
+        <p class="text-muted">Founded {{ team.founded }} · {{ team.stadium }}</p>
+        <div class="stats-row mt-8">
+          <span class="stat-chip win">W {{ team.wins }}</span>
+          <span class="stat-chip draw">D {{ team.draws }}</span>
+          <span class="stat-chip loss">L {{ team.losses }}</span>
+        </div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+
+  <!-- Wins chart -->
+  <div class="chart-section">
+    <h3>Wins This Season</h3>
+    <canvas id="teamChart" height="80"></canvas>
+  </div>
+
+{% else %}
+  <div class="empty-state">
+    <div class="icon">🏟️</div>
+    <p>No teams found. <a href="{% url 'teams' %}">Clear filters</a> or add teams via <a href="/admin/">admin</a>.</p>
+  </div>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_scripts %}
+{% if teams %}
+<script>
+  const ctx = document.getElementById('teamChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: [{% for t in teams %}"{{ t.name }}"{% if not forloop.last %},{% endif %}{% endfor %}],
+      datasets: [{
+        label: 'Wins',
+        data: [{% for t in teams %}{{ t.wins }}{% if not forloop.last %},{% endif %}{% endfor %}],
+        backgroundColor: 'rgba(243,156,18,0.8)',
+        borderColor: '#e67e22',
+        borderWidth: 1,
+        borderRadius: 6,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+    }
+  });
+</script>
+{% endif %}
+{% endblock %}
